@@ -178,10 +178,28 @@ const splash=$('#splash')
 function openApp(){
  if(!splash.isConnected)return
  splash.remove()
+ document.documentElement.classList.remove('booting')
  document.querySelector('meta[name=theme-color]').content='#074e44'
  render()
 }
 splash.querySelector('button').onclick=openApp
 splash.onanimationend=e=>{if(e.animationName==='depart')openApp()}
 setTimeout(openApp,matchMedia('(prefers-reduced-motion: reduce)').matches?0:3500)
-navigator.serviceWorker?.register('./sw.js').catch(()=>toast('Mode hors ligne indisponible'))
+let updating=false
+function offerUpdate(w){
+ if($('#updateBar'))return
+ const bar=document.createElement('div');bar.id='updateBar';bar.setAttribute('role','status')
+ bar.innerHTML='<span>Une nouvelle version de Naya est disponible.</span><span class=row><button type=button class=later>Plus tard</button><button type=button class=go>Mettre à jour</button></span>'
+ bar.querySelector('.later').onclick=()=>bar.remove()
+ bar.querySelector('.go').onclick=()=>{updating=true;bar.querySelector('.go').textContent='Mise à jour…';w.postMessage('skip');setTimeout(()=>location.reload(),4000)}
+ document.body.append(bar)
+}
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(updating)location.reload()})
+navigator.serviceWorker?.register('./sw.js').then(r=>{
+ const ready=w=>{if(w&&navigator.serviceWorker.controller)offerUpdate(w)}
+ ready(r.waiting)
+ r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')ready(w)})})
+ const check=()=>r.update().catch(()=>{})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+ setInterval(check,36e5)
+}).catch(()=>toast('Mode hors ligne indisponible'))
