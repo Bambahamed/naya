@@ -9,7 +9,7 @@ const $=s=>document.querySelector(s),dlg=$('dialog'),paths=[
 'M5 7h14l2 14H3zM9 9V6a3 3 0 016 0v3',
 'M5 17h14l-2-4V9a5 5 0 00-10 0v4zM10 20q2 2 4 0M12 3V2',
 'M15 6l-6 6 6 6','M9 6l6 6-6 6','M12 4v16M4 12h16','M6 6l12 12M18 6L6 18',
-'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4','M3 12h17m-6-6 6 6-6 6','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4']
+'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4','M3 12h17m-6-6 6 6-6 6','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4','M12 3v12m-5-5 5 5 5-5M4 21h16']
 const I=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>',B=(s,f,c='plain',title='')=>'<button type="button" class="'+c+'" onclick="'+f+'" aria-label="'+(title||s.replace(/<[^>]*>/g,''))+'">'+s+'</button>',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('fr-FR'),money=n=>fmt(n)+' F',cats=['Alimentation','Transport','Logement','Loisirs','Autres'],colors=['#07483f','#00775e','#26a586','#66c4a6','#ade3ce'],ink=Array(5).fill('#126450'),pages=['Vue d’ensemble','Dépenses','Budgets'],iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),date=(s,opt)=>new Date(s+'T12:00').toLocaleDateString('fr-FR',opt),monthName=m=>date(m+'-01',{month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase()),sum=a=>a.reduce((n,x)=>n+x.v,0)
 let month=today().slice(0,7),page=0,q='',filter='',timer,promptInstall
 let db=JSON.parse(localStorage.getItem('naya')||'null')||{limits:{},rows:[]}
@@ -41,7 +41,7 @@ function setCard(i){db.card=i;save();dlg.close();if(page!==0)go(0);else render()
 function render(){
 let [total,...vs]=values(),[max,...ls]=limits(),p=percent(total,max),offset=0
 $('nav').innerHTML=pages.map((n,i)=>B(I(i)+n,'go('+i+')',i===page?'active':'plain')).join('')
-$('#actions').innerHTML=B(I(8),'bell()','round '+(alerts().length?'dot':''),'Notifications')+B('HB','settings()','avatar','Préférences')
+drawActions()
 let top='<div class="row top"><h1>'+pages[page]+'</h1><div class=row><div class="row month">'+B(I(9),'shift(-1)','plain','Mois précédent')+I(15)+monthName(month)+B(I(10),'shift(1)','plain','Mois suivant')+'</div>'+B(I(11)+'Ajouter une dépense','edit()','primary')+'</div></div>'
 const reserve=db.savings[month]||0,gross=max+reserve
 if(!db.limits[month]&&page!==1){
@@ -135,8 +135,12 @@ function bell(){modal('Notifications','<p>'+monthName(month)+'<br>'+(alerts().jo
 async function toggleNotify(){if(db.notify){db.notify=false;return finish('Notifications désactivées')}try{if(await Notification.requestPermission()==='granted'&&await navigator.serviceWorker.getRegistration()){db.notify=true;return finish('Notifications activées')}}catch{}dlg.close();toast('Notifications indisponibles ou bloquées. Les alertes restent visibles dans Naya.')}
 function settings(){modal('Préférences','<p>Devise · FCFA (XOF)</p><p>Les données restent dans ce navigateur. Pensez à exporter vos dépenses avant d’effacer les données du site.</p>'+B('Changer de carte','chooseCard()')+B('Notifications','bell()')+B('Installer Naya','install()')+(db.demo?B('Retirer les exemples','clearDemo()'):''))}
 function exportCSV(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffDate;Libellé;Catégorie;FCFA\n'+filtered().map(x=>[x.d,'"'+x.n.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"',cats[x.c],x.v].join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='Naya-'+month+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+function drawActions(){$('#actions').innerHTML=(isInstalled()?'':B(I(16)+'<span class=wide>Installer</span>','install()','primary install','Installer Naya'))+B(I(8),'bell()','round '+(alerts().length?'dot':''),'Notifications')+B('HB','settings()','avatar','Préférences')}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e})
-function install(){if(promptInstall){dlg.close();promptInstall.prompt();promptInstall=null}else modal('Installer Naya','<p>Sur iPhone, ouvrez Naya dans Safari puis choisissez Partager → Sur l’écran d’accueil.</p><p>Sur Android ou ordinateur, ouvrez le menu du navigateur puis choisissez Installer si cette option est proposée.</p>')}
+window.addEventListener('appinstalled',()=>{promptInstall=null;drawActions();toast('Naya est installée')})
+matchMedia('(display-mode: standalone)').addEventListener?.('change',drawActions)
+function install(){if(promptInstall){let p=promptInstall;promptInstall=null;dlg.close();p.prompt();p.userChoice.then(c=>{if(c.outcome!=='accepted')toast('Installation annulée. Utilisez le menu du navigateur pour réessayer.')}).catch(()=>{})}else modal('Installer Naya','<p>Sur iPhone, ouvrez Naya dans Safari puis choisissez Partager → Sur l’écran d’accueil.</p><p>Sur Android ou ordinateur, ouvrez le menu du navigateur puis choisissez Installer si cette option est proposée.</p>')}
 function animateScreen(total,max){
  const ring=$('.ring')
  if(ring)document.querySelectorAll('.legend .row').forEach((item,i)=>{
