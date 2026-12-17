@@ -1,4 +1,4 @@
-const cache='naya-v11'
+const cache='naya-v12'
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./app.js','./manifest.webmanifest','./192.png','./512.png','./naya-maskable-192.png','./naya-maskable-512.png'])))
 self.onmessage=e=>{if(e.data==='skip')self.skipWaiting()}
 self.onfetch=e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request.mode==='navigate'?'./':e.request)))}

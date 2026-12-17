@@ -175,14 +175,20 @@ function animateScreen(total,max){
  count($('.hero h1'),Math.abs(max-total));count($('.ring b'),total)
 }
 const splash=$('#splash')
-function openApp(){
- if(!splash.isConnected)return
- splash.remove()
+let revealed=false
+function reveal(){
+ if(revealed)return
+ revealed=true
  document.documentElement.classList.remove('booting')
  document.querySelector('meta[name=theme-color]').content='#074e44'
  render()
 }
+function openApp(){
+ reveal()
+ splash.remove()
+}
 splash.querySelector('button').onclick=openApp
+splash.onanimationstart=e=>{if(e.animationName==='depart')reveal()}
 splash.onanimationend=e=>{if(e.animationName==='depart')openApp()}
 setTimeout(openApp,matchMedia('(prefers-reduced-motion: reduce)').matches?0:3500)
 let updating=false
