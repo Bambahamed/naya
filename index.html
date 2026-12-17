@@ -5,8 +5,9 @@
 @media(max-width:950px){.grid{grid-template-columns:1fr}.chart{justify-content:space-evenly}.ring{max-width:210px}.legend{max-width:390px}.top{flex-wrap:wrap}nav{gap:0}nav button{padding:10px}.grid{gap:0}}
 @media(max-width:740px){body{padding-bottom:72px}.bar{height:64px}nav{position:fixed;bottom:0;left:0;width:100%;background:white;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around;border-top:1px solid #eee}nav button{flex-direction:column;font-size:12px;gap:3px}.top{margin:20px 0 16px}h1{font-size:25px}.top>.row{width:100%}.top .primary{font-size:13px;padding:11px 9px;gap:4px}.month{font-size:12px}.month button{padding:11px 4px}section{padding:18px 16px;margin-bottom:15px}h2{font-size:16px}.stats b{font-size:14px}.stats div+div{padding-left:13px}.hero small,.legend .row,.link{font-size:12px}.chart{gap:5%}.legend .row{gap:6px;padding:5px 0}.ring b{font-size:16px}.line{grid-template-columns:1fr auto;gap:0 6px}.line .row{grid-row:span 2}.line .muted{grid-column:2;text-align:right;grid-row:2;font-size:11px}.chip,.labels,.line>svg{display:none}.line strong{font-size:13px}.list{margin-top:15px}#toast{bottom:90px}.wide{display:none}.filters{flex-direction:column}.budget{font-size:13px}}
 body{background:#f5f8f7}
-.install{padding:10px 16px}
-@media(max-width:740px){.install{width:41px;height:41px;padding:0;border-radius:50%}}
+#installFab{position:fixed;right:20px;bottom:20px;z-index:20;padding:14px 20px;border-radius:30px;box-shadow:0 8px 24px #00453655;animation:pop .4s 3.4s both}
+@media(max-width:740px){#installFab{left:50%;right:auto;translate:-50% 0;bottom:calc(84px + env(safe-area-inset-bottom));white-space:nowrap}#installFab:hover{transform:none}}
+.start #installFab{bottom:calc(20px + env(safe-area-inset-bottom))}
 .hero{background:linear-gradient(115deg,#063e36,#00634f)}
 .hero .waves{pointer-events:none;transform-origin:right center;animation:drift 8s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.15) skewX(-5deg)}}
