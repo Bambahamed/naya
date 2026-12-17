@@ -178,6 +178,7 @@ const splash=$('#splash')
 function openApp(){
  if(!splash.isConnected)return
  splash.remove()
+ document.querySelector('meta[name=theme-color]').content='#074e44'
  render()
 }
 splash.querySelector('button').onclick=openApp
